@@ -437,7 +437,7 @@ workflows:
           filters:
             branches:
               only:
-                - main
+                - dependabot/bundler/minor-updates-481288b4a3
       - build_workers_image:
           context: *context
           requires:
@@ -449,7 +449,7 @@ workflows:
           filters:
             branches:
               only:
-                - main
+                - dependabot/bundler/minor-updates-481288b4a3
       - deploy_to_test_eks:
           context: *context
           requires:
