@@ -15,7 +15,6 @@ module MultipleQuestionsPageHelper
   end
 
   def and_I_add_a_multiple_page_content_component
-    sleep 2
     editor.add_a_component_button.click
     and_I_add_a_content_area
   end
@@ -30,22 +29,6 @@ module MultipleQuestionsPageHelper
 
   def and_I_add_a_content_area
     editor.content_component.click
-  end
-
-  def and_I_update_the_components
-    and_I_change_the_page_heading(page_heading)
-    and_I_change_the_text_component(text_component_question)
-    and_I_change_the_email_component(email_component_question)
-    and_I_change_the_textarea_component(textarea_component_question)
-    and_I_change_the_radio_component(
-      radio_component_question,
-      options: radio_component_options
-    )
-    and_I_change_the_checkboxes_component(
-      checkboxes_component_question,
-      options: checkboxes_component_options
-    )
-    and_I_change_the_address_component(address_component_question)
   end
 
   def and_I_change_the_text_component(question, component: 0)
