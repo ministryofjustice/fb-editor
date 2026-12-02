@@ -14,7 +14,7 @@ module Admin
 
     URL_ERROR = 'Endpoint field should be a valid URL. '.freeze
 
-    # rubocop:disable Lint/DuplicateMethods. This is required to display in view
+    # rubocop:disable Lint/DuplicateMethods -- This is required to display in view
     def service_output_json_endpoint
       settings_for(:service_output_json_endpoint)
     end
