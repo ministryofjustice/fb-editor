@@ -20,7 +20,7 @@
     "@swc/core": "^1.16.22",
     "@ungap/custom-elements": "^1.3.0",
     "@x-govuk/marked-govspeak": "^0.4.0",
-    "accessible-autocomplete": "^2.0.4",
+    "accessible-autocomplete": "^3.0.2",
     "chai-dom": "^1.12.1",
     "compression-webpack-plugin": "^12.0.0",
     "css-loader": "^7.1.4",
