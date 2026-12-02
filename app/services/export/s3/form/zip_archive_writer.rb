@@ -20,35 +20,31 @@ module Export
       def write(zip_path, services)
         count = 0
 
-        Zip::File.open(zip_path, create: true) do |zip|
+        Zip::OutputStream.open(zip_path) do |zip|
           services.each do |service|
-            zip.get_output_stream(file_path(service, 'service.json')) do |io|
-              io.write(JSON.pretty_generate({
-                id: service.service_id,
-                name: service.service_name,
-                created_by: service.service_created_by,
-                created_at: service.service_created_at,
-                updated_at: service.service_updated_at
-              }))
-            end
+            zip.put_next_entry(file_path(service, 'service.json'))
+            zip.write(JSON.pretty_generate({
+              id: service.service_id,
+              name: service.service_name,
+              created_by: service.service_created_by,
+              created_at: service.service_created_at,
+              updated_at: service.service_updated_at
+            }))
 
             if service.settings.present?
-              zip.get_output_stream(file_path(service, 'settings.json')) do |io|
-                io.write(JSON.pretty_generate(service.settings.as_json(except: :id)))
-              end
+              zip.put_next_entry(file_path(service, 'settings.json'))
+              zip.write(JSON.pretty_generate(service.settings.as_json(except: :id)))
             end
 
             if service.items.present?
-              zip.get_output_stream(file_path(service, 'items.json')) do |io|
-                io.write(JSON.pretty_generate(service.items.as_json(except: :id)))
-              end
+              zip.put_next_entry(file_path(service, 'items.json'))
+              zip.write(JSON.pretty_generate(service.items.as_json(except: :id)))
             end
 
             if service.versions.present?
               service.versions.each do |version|
-                zip.get_output_stream(file_path(service, version_filename(version))) do |io|
-                  io.write(JSON.pretty_generate(version.metadata))
-                end
+                zip.put_next_entry(file_path(service, version_filename(version)))
+                zip.write(JSON.pretty_generate(version.metadata))
               end
             end
 
