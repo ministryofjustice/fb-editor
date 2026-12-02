@@ -180,16 +180,16 @@ Dependabot uses these groups for dependency updates:
 
 | Ecosystem | Upgrade type | Dependency type | Pull request group |
 | --- | --- | --- | --- |
-| Ruby gems | Minor | Production or development | `minor-updates` |
-| Ruby gems | Patch | Production or development | `patch-updates` |
-| Ruby gems | Major | Development or test | `dev-test-major-updates` |
+| Ruby gems | Minor or patch | Production | `bundler-production-updates` |
+| Ruby gems | Minor, patch or major | Development or test | `bundler-development-updates` |
 | Ruby gems | Major | Production | Individual pull request |
-| JavaScript packages | Minor | Production or development | `minor-updates` |
-| JavaScript packages | Patch | Production or development | `patch-updates` |
-| JavaScript packages | Major | Development (`devDependencies`) | `dev-major-updates` |
+| JavaScript packages | Minor or patch | Production (`dependencies`) | `npm-production-updates` |
+| JavaScript packages | Minor, patch or major | Development (`devDependencies`) | `npm-development-updates` |
 | JavaScript packages | Major | Production (`dependencies`) | Individual pull request |
-| Ruby gems or JavaScript packages | Minor security fix | Any | `security-updates` |
-| Ruby gems or JavaScript packages | Patch security fix | Any | `security-updates` |
+| Ruby gems | Minor or patch security fix | Production | `bundler-production-security-updates` |
+| Ruby gems | Minor or patch security fix | Development or test | `bundler-development-security-updates` |
+| JavaScript packages | Minor or patch security fix | Production | `npm-production-security-updates` |
+| JavaScript packages | Minor or patch security fix | Development | `npm-development-security-updates` |
 | Ruby gems or JavaScript packages | Major security fix | Any | Individual pull request |
 
-The `security-updates` group only covers minor and patch security fixes. Major security fixes are not matched by this group and are opened as individual pull requests.
+The security groups only cover minor and patch security fixes. Major security fixes are opened as individual pull requests.
