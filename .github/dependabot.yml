@@ -40,15 +40,18 @@ updates:
     groups:
       # All minor upgrades in one PR
       minor-updates:
+        applies-to: version-updates
         update-types:
           - "minor"
       # All patch upgrades in one PR
       patch-updates:
+        applies-to: version-updates
         update-types:
           - "patch"
       # All major upgrades for development and test dependencies in one PR
       # (production major upgrades still get their own individual PRs)
       dev-test-major-updates:
+        applies-to: version-updates
         dependency-type: "development"
         update-types:
           - "major"
@@ -83,15 +86,18 @@ updates:
     groups:
       # All minor upgrades in one PR
       minor-updates:
+        applies-to: version-updates
         update-types:
           - "minor"
       # All patch upgrades in one PR
       patch-updates:
+        applies-to: version-updates
         update-types:
           - "patch"
       # All major upgrades for devDependencies in one PR
       # (production major upgrades still get their own individual PRs)
       dev-major-updates:
+        applies-to: version-updates
         dependency-type: "development"
         update-types:
           - "major"

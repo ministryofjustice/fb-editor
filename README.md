@@ -2,6 +2,26 @@
 
 New editor for MoJ Forms.
 
+## Dependabot pull request groups
+
+Dependabot uses these groups for dependency updates:
+
+| Ecosystem | Upgrade type | Dependency type | Pull request group |
+| --- | --- | --- | --- |
+| Ruby gems | Minor | Production or development | `minor-updates` |
+| Ruby gems | Patch | Production or development | `patch-updates` |
+| Ruby gems | Major | Development or test | `dev-test-major-updates` |
+| Ruby gems | Major | Production | Individual pull request |
+| JavaScript packages | Minor | Production or development | `minor-updates` |
+| JavaScript packages | Patch | Production or development | `patch-updates` |
+| JavaScript packages | Major | Development (`devDependencies`) | `dev-major-updates` |
+| JavaScript packages | Major | Production (`dependencies`) | Individual pull request |
+| Ruby gems or JavaScript packages | Minor security fix | Any | `security-updates` |
+| Ruby gems or JavaScript packages | Patch security fix | Any | `security-updates` |
+| Ruby gems or JavaScript packages | Major security fix | Any | Individual pull request |
+
+The `security-updates` group only covers minor and patch security fixes. Major security fixes are not matched by this group and are opened as individual pull requests.
+
 ## Prerequisites
 * Docker
 * Node (version 22.22.2 LTS)
