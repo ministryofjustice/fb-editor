@@ -16,11 +16,11 @@ module MetadataApiClient
       }
     end
 
-    def self.published_services(page:, per_page:, deployment_environments:)
+    def self.published_services(batch:)
+      payload = { services: batch.to_h }
+      Rails.logger.info "\nPAYLOAD:\n#{payload}\n"
       response = connection.post('/services/published_metadata') { |req|
-        req.params['page'] = page
-        req.params['per_page'] = per_page
-        req.body = { services: published_services_by_deployment_environment(deployment_environments:) }.to_json
+        req.body = payload.to_json
       }.body
 
       {
