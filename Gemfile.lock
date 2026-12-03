@@ -64,12 +64,12 @@ GEM
       activemodel (= 8.1.4.1)
       activesupport (= 8.1.4.1)
       timeout (>= 0.4.0)
-    activerecord-session_store (2.2.0)
-      actionpack (>= 7.0)
-      activerecord (>= 7.0)
+    activerecord-session_store (2.3.0)
+      actionpack (>= 7.1)
+      activerecord (>= 7.1)
       cgi (>= 0.3.6)
       rack (>= 2.0.8, < 4)
-      railties (>= 7.0)
+      railties (>= 7.1)
     activestorage (8.1.4.1)
       actionpack (= 8.1.4.1)
       activejob (= 8.1.4.1)
@@ -103,8 +103,8 @@ GEM
     auth-sanitizer (0.2.3)
       version_gem (~> 1.1, >= 1.1.14)
     aws-eventstream (1.4.1)
-    aws-partitions (1.1313.0)
-    aws-sdk-core (3.272.0)
+    aws-partitions (1.1315.0)
+    aws-sdk-core (3.273.0)
       aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
@@ -116,7 +116,7 @@ GEM
     aws-sdk-kms (1.145.0)
       aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.245.1)
+    aws-sdk-s3 (1.245.2)
       aws-sdk-core (~> 3, >= 3.269.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
@@ -136,7 +136,7 @@ GEM
     bindex (0.8.1)
     binding_of_caller (2.0.0)
       debug_inspector (>= 1.2.0)
-    bootsnap (1.26.1)
+    bootsnap (1.26.2)
       msgpack (~> 1.5)
     brakeman (8.1.0)
       racc
@@ -158,7 +158,7 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    crass (1.0.8)
+    crass (1.0.9)
     csv (3.3.7)
     daemons (1.4.1)
     date (3.6.0)
@@ -259,7 +259,7 @@ GEM
     htmlentities (4.4.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (2.2.0)
+    image_processing (2.2.2)
     io-console (0.9.5)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -568,7 +568,7 @@ GEM
     puma (6.6.0)
       nio4r (~> 2.0)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-protection (4.2.1)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
@@ -810,9 +810,9 @@ PLATFORMS
   ruby
 
 DEPENDENCIES
-  activerecord-session_store (~> 2.2.0)
+  activerecord-session_store (~> 2.3.0)
   administrate (~> 1.0)
-  aws-sdk-s3 (~> 1.245.1)
+  aws-sdk-s3 (~> 1.245.2)
   axe-core-rspec
   benchmark
   better_errors
@@ -842,7 +842,7 @@ DEPENDENCIES
   omniauth-rails_csrf_protection (~> 2.0.0)
   pg (>= 0.18, < 2.0)
   puma (~> 6.4)
-  rack (= 3.2.8)
+  rack (= 3.2.9)
   rails (~> 8.1.4.1)
   redis (~> 4.0)
   rspec-rails
