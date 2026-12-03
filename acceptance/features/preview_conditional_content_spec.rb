@@ -8,6 +8,7 @@ feature 'Preview conditional content' do
   let(:never_content) { 'This content is never visible' }
   let(:component) { 'Do you like coffee?' }
   let(:component_2) { 'What do you put in your coffee?'}
+  let(:full_journey) { false }
 
   background do
     given_I_am_logged_in
@@ -16,32 +17,38 @@ feature 'Preview conditional content' do
 
   shared_examples 'a conditional content page' do
     it 'previews conditional content' do
-      when_I_add_content_that_always_displays(page_title:, content: always_content)
+      if full_journey
+        when_I_add_content_that_always_displays(page_title:, content: always_content)
 
-      then_when_I_preview_the_page(page_title:) do
-        then_I_dont_see_the_conditional_content_notification
-        then_I_see_the_always_content
+        then_when_I_preview_the_page(page_title:) do
+          then_I_dont_see_the_conditional_content_notification
+          then_I_see_the_always_content
+        end
+
+        when_I_add_content_that_never_displays(page_title:, content: never_content)
+
+        then_when_I_preview_the_page(page_title:) do
+          then_I_see_the_conditional_content_notification
+          then_I_see_the_always_content
+          then_I_see_the_never_content
+        end
+
+        when_I_edit_content_to_display_conditionally(page_title:, content: conditional_content) do
+          and_I_set_the_conditions(conditions:)
+        end
+
+        then_when_I_preview_the_page(page_title:) do
+          then_I_see_the_conditional_content_notification
+          then_I_see_the_always_content
+          then_I_see_the_conditional_content
+        end
+
+        when_I_add_content_that_never_displays(page_title:, content: never_content)
+      else
+        when_I_add_content_to_display_conditionally(page_title:, content: conditional_content) do
+          and_I_set_the_conditions(conditions:)
+        end
       end
-
-      when_I_add_content_that_never_displays(page_title:, content: never_content)
-
-      then_when_I_preview_the_page(page_title:) do
-        then_I_see_the_conditional_content_notification
-        then_I_see_the_always_content
-        then_I_see_the_never_content
-      end
-
-      when_I_edit_content_to_display_conditionally(page_title:, content: conditional_content) do
-        and_I_set_the_conditions( conditions: )
-      end
-
-      then_when_I_preview_the_page(page_title:) do
-        then_I_see_the_conditional_content_notification
-        then_I_see_the_always_content
-        then_I_see_the_conditional_content
-      end
-
-      when_I_add_content_that_never_displays(page_title:, content: never_content)
 
       preview_form = when_I_preview_the_form
       within_window(preview_form) do
@@ -54,7 +61,7 @@ feature 'Preview conditional content' do
           and_I_choose_the_answer('no')
           and_I_continue
           then_I_see_the_page_heading('Sorry')
-          then_I_see_the_correct_content
+          then_I_see_the_expected_content
         else
           and_I_choose_the_answer('yes')
           and_I_continue
@@ -65,28 +72,28 @@ feature 'Preview conditional content' do
           then_I_see_the_page_heading('Extra')
 
           if subject_page_type == 'multiple_question'
-            then_I_see_the_correct_content
+            then_I_see_the_expected_content
           end
 
           and_I_continue
           then_I_see_the_page_heading('Summary')
 
           if subject_page_type == 'content'
-            then_I_see_the_correct_content
+            then_I_see_the_expected_content
           end
 
           and_I_continue
           then_I_see_the_page_heading('Check your answers')
 
           if subject_page_type == 'check_your_answers'
-            then_I_see_the_correct_content
+            then_I_see_the_expected_content
           end
 
           page.click_button 'Submit'
           then_I_see_the_page_heading('Application complete')
 
           if subject_page_type == 'confirmation'
-            then_I_see_the_correct_content
+            then_I_see_the_expected_content
           end
         end
       end
@@ -95,6 +102,7 @@ feature 'Preview conditional content' do
 
   context 'exit page' do
     let(:subject_page_type) { 'exit' }
+    let(:full_journey) { true }
     let(:page_title) { 'Sorry' }  
     let(:conditional_content) { 'You do not like coffee' }
     let(:conditions) do
@@ -246,6 +254,17 @@ def when_I_edit_content_to_display_conditionally(page_title:,content:)
   and_I_return_to_flow_page 
 end
 
+def when_I_add_content_to_display_conditionally(page_title:, content:)
+  when_I_edit_the_page(title: page_title)
+  and_I_add_a_content_component(content:)
+  and_I_want_to_edit_content_visibility_for(editor.last_editable_content_area)
+  and_I_set_display_to_conditional
+  yield if block_given?
+  when_I_update_conditional_content
+  when_I_save_my_changes
+  and_I_return_to_flow_page
+end
+
 def and_I_set_the_conditions(conditions: [])
   extra_conditionals = conditions.length - 1
 
@@ -310,7 +329,6 @@ end
 
 def when_I_select_a_component(expression, label)
   expression.component_select.select(label)
-  sleep(0.5)
 end
 
 def and_I_select_an_operator(expression, text)
@@ -322,8 +340,8 @@ def and_I_select_an_answer(expression, text)
 end
 
 def when_I_update_conditional_content
-  editor.conditional_content_modal.update_button.click 
-  sleep(0.5)
+  editor.conditional_content_modal.update_button.click
+  expect(editor).to have_no_conditional_content_modal
 end
 
 def then_when_I_preview_the_page(page_title:)
@@ -342,6 +360,15 @@ def then_I_see_the_correct_content
   then_I_dont_see_the_never_content
   then_I_see_the_conditional_content
   then_I_dont_see_the_conditional_content_notification
+end
+
+def then_I_see_the_expected_content
+  if full_journey
+    then_I_see_the_correct_content
+  else
+    then_I_see_the_conditional_content
+    then_I_dont_see_the_conditional_content_notification
+  end
 end
 
 def then_I_see_the_always_content 

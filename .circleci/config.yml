@@ -437,7 +437,7 @@ workflows:
           filters:
             branches:
               only:
-                - main
+                - refactor/speed-up-acceptance-tests
       - build_workers_image:
           context: *context
           requires:
@@ -449,7 +449,7 @@ workflows:
           filters:
             branches:
               only:
-                - main
+                - refactor/speed-up-acceptance-tests
       - deploy_to_test_eks:
           context: *context
           requires:

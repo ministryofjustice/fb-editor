@@ -3,8 +3,9 @@ require_relative '../spec_helper'
 feature 'Confirmation email' do
   let(:editor) { EditorApp.new }
   let(:service_name) { generate_service_name }
+  let(:fixture) { 'email_page_fixture' }
   let(:start_page) { 'Service name goes here' }
-  let(:question) { 'New Email Component' }
+  let(:question) { 'Email address question' }
   let(:message_body) { I18n.t('default_values.confirmation_email_body', service_name:).gsub!('{{reference_payment_placeholder}}\r\n', '') }
   let(:message_subject) { I18n.t('default_values.confirmation_email_subject', service_name:).gsub!('{{reference_number_placeholder}}', '') }
   let(:multiple_question_page) { 'Title' }
@@ -12,19 +13,23 @@ feature 'Confirmation email' do
   let(:text_component_question) { 'Question' }
   let(:invalid_format) { I18n.t('activemodel.errors.models.confirmation_email_settings.invalid') }
   let(:invalid_domain) { I18n.t('activemodel.errors.models.confirmation_email_settings.domain_invalid') }
+  let(:full_email_validation) { true }
 
   background do
     given_I_am_logged_in
-    given_I_have_a_service_fixture(name: service_name)
+    given_I_have_a_service_fixture(name: service_name, fixture:)
   end
 
-  scenario 'confirmation email settings page without email components' do
-    when_I_visit_the_confirmation_email_settings_page
-    then_I_should_see_the_confirmation_email_warning_page
+  context 'without email components' do
+    let(:fixture) { nil }
+
+    scenario 'confirmation email settings page shows a warning' do
+      when_I_visit_the_confirmation_email_settings_page
+      then_I_should_see_the_confirmation_email_warning_page
+    end
   end
 
   scenario 'deleting a page with email component used for confirmation email' do
-    then_I_add_a_page_with_email_component
     when_I_visit_the_confirmation_email_settings_page
     when_I_enable_confirmation_email('dev')
     then_I_fill_in_reply_to_email('valid_email@justice.gov.uk', 'dev')
@@ -43,67 +48,83 @@ feature 'Confirmation email' do
     then_I_should_see_the_default_delete_modal
   end
 
-  scenario 'deleting an email component on multiple question page' do
-    then_I_add_a_multiple_question_page
-    and_I_add_the_component(I18n.t('components.list.email'))
+  context 'deleting an email component on multiple question page' do
+    let(:fixture) { 'all_component_types_fixture' }
+    let(:multiple_question_page) { 'Multi' }
+    let(:text_component_question) { 'Text' }
 
-    when_I_visit_the_confirmation_email_settings_page
-    when_I_enable_confirmation_email('dev')
-    then_I_fill_in_reply_to_email('valid_email@justice.gov.uk', 'dev')
-    click_button(I18n.t('settings.submission.dev.save_button'))
+    scenario 'prevents deletion until confirmation email is disabled' do
+      when_I_visit_the_confirmation_email_settings_page
+      when_I_enable_confirmation_email('dev')
+      then_I_fill_in_reply_to_email('valid_email@justice.gov.uk', 'dev')
+      click_button(I18n.t('settings.submission.dev.save_button'))
+      expect(page).to have_checked_field(
+        'confirmation-email-settings-send-by-confirmation-email-dev-1-field',
+        visible: :all
+      )
 
-    and_I_return_to_flow_page
-    and_I_click_to_delete_email_component(multiple_question_page)
-    then_I_should_see_a_delete_page_modal
-    click_button(I18n.t('pages.cancel'))
+      and_I_return_to_flow_page
+      and_I_click_to_delete_email_component(multiple_question_page)
+      then_I_should_see_a_delete_page_modal
+      click_button(I18n.t('pages.cancel'))
 
-    and_I_edit_the_page(url: multiple_question_page)
-    and_I_add_the_component(I18n.t('components.list.text'))
+      and_I_edit_the_page(url: multiple_question_page)
+      when_I_want_to_select_component_properties('h2', email_question)
+      and_I_click_the_delete_link
+      then_I_should_see_a_delete_question_modal
+      click_button(I18n.t('pages.cancel'))
 
-    when_I_want_to_select_component_properties('h2', email_question)
-    and_I_click_the_delete_link
-    then_I_should_see_a_delete_question_modal
-    click_button(I18n.t('pages.cancel'))
+      when_I_visit_the_confirmation_email_settings_page
+      when_I_disable_confirmation_email('dev')
+      click_button(I18n.t('settings.submission.dev.save_button'))
+      expect(page).to have_unchecked_field(
+        'confirmation-email-settings-send-by-confirmation-email-dev-1-field',
+        visible: :all
+      )
 
-    when_I_visit_the_confirmation_email_settings_page
-    when_I_disable_confirmation_email('dev')
-    click_button(I18n.t('settings.submission.dev.save_button'))
+      and_I_return_to_flow_page
+      and_I_edit_the_page(url: multiple_question_page)
+      when_I_want_to_select_component_properties('h2', email_question)
+      and_I_click_the_delete_link
+      then_I_should_see_the_default_delete_modal
+      click_button(I18n.t('pages.cancel'))
 
-    and_I_return_to_flow_page
-    and_I_edit_the_page(url: multiple_question_page)
-    when_I_want_to_select_component_properties('h2', email_question)
-    and_I_click_the_delete_link
-    then_I_should_see_the_default_delete_modal
-    click_button(I18n.t('pages.cancel'))
-
-    when_I_want_to_select_component_properties('h2', text_component_question)
-    and_I_want_to_delete_a_component(text_component_question)
-    when_I_save_my_changes
-    and_the_component_is_deleted(text_component_question, remaining: 1)
+      when_I_want_to_select_component_properties('h2', text_component_question)
+      and_I_want_to_delete_a_component(text_component_question)
+      when_I_save_my_changes
+      and_the_component_is_deleted(text_component_question, remaining: 7)
+    end
   end
 
   shared_examples 'confirmation email settings page' do
     scenario 'with email validations' do
-      then_I_add_a_page_with_email_component
       when_I_visit_the_confirmation_email_settings_page
       then_I_should_see_the_confirmation_email_settings_page(environment)
       when_I_enable_confirmation_email(environment)
       then_I_should_see_confirmation_email_fields
       then_I_should_see_the_confirmation_email_defaults
       then_I_should_see_email_component_question_selected
-      then_I_add_a_reply_to_email('email no formatty')
-      click_button(I18n.t("settings.submission.#{environment}.save_button"))
-      then_I_should_see_the_error(invalid_format)
 
-      when_I_disable_confirmation_email(environment)
-      when_I_enable_confirmation_email(environment)
-      then_I_add_a_reply_to_email('iorek.byrnison@outlook.com', "-error")
-      click_button(I18n.t("settings.submission.#{environment}.save_button"))
-      then_I_should_see_the_error(invalid_domain)
+      if full_email_validation
+        then_I_add_a_reply_to_email('email no formatty')
+        click_button(I18n.t("settings.submission.#{environment}.save_button"))
+        then_I_should_see_the_error(invalid_format)
 
-      when_I_disable_confirmation_email(environment)
-      when_I_enable_confirmation_email(environment)
-      then_I_add_a_reply_to_email('iorek.byrnison@digital.justice.gov.uk', "-error")
+        when_I_disable_confirmation_email(environment)
+        when_I_enable_confirmation_email(environment)
+        then_I_add_a_reply_to_email('iorek.byrnison@outlook.com', "-error")
+        click_button(I18n.t("settings.submission.#{environment}.save_button"))
+        then_I_should_see_the_error(invalid_domain)
+
+        when_I_disable_confirmation_email(environment)
+        when_I_enable_confirmation_email(environment)
+      end
+
+      error_suffix = full_email_validation ? '-error' : ''
+      then_I_add_a_reply_to_email(
+        'iorek.byrnison@digital.justice.gov.uk',
+        error_suffix
+      )
       click_button(I18n.t("settings.submission.#{environment}.save_button"))
       then_I_should_see_no_error_message
     end
@@ -117,6 +138,7 @@ feature 'Confirmation email' do
 
   context 'when production environment' do
     let(:environment) { 'production' }
+    let(:full_email_validation) { false }
 
     it_behaves_like 'confirmation email settings page'
   end

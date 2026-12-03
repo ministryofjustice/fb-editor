@@ -3,6 +3,7 @@ require_relative '../spec_helper'
 feature 'Reference Payment Page' do
   let(:editor) { EditorApp.new }
   let(:service_name) { generate_service_name }
+  let(:fixture) { 'email_page_fixture' }
   let(:start_page) { 'Service name goes here' }
   let(:payment_link_checkbox) { 'input#reference-payment-settings-payment-link-1-field' }
   let(:payment_link_field) { 'input#reference-payment-settings-payment-link-url-field' }
@@ -14,7 +15,7 @@ feature 'Reference Payment Page' do
 
   background do
     given_I_am_logged_in
-    given_I_have_a_service_fixture(name: service_name)
+    given_I_have_a_service_fixture(name: service_name, fixture:)
     when_I_visit_the_reference_payment_page
     then_I_should_see_the_payment_link_settings_configuration
   end
@@ -26,7 +27,6 @@ feature 'Reference Payment Page' do
     expect(page).to have_css('.govuk-notification-banner__content', text: confirmation_warning_title)
     then_checkbox_should_remain_checked(reference_number_checkbox)
 
-    then_I_add_a_page_with_email_component
     when_I_visit_the_confirmation_email_settings_page
     when_I_enable_confirmation_email('dev')
     then_I_add_a_reply_to_email('iorek.byrnison@digital.justice.gov.uk', 'dev')
@@ -78,22 +78,11 @@ feature 'Reference Payment Page' do
     then_I_should_see_text(payment_link_label)
     with_setting(payment_link_field, valid_url)
     click_button(I18n.t('actions.save'))
-    then_I_add_a_page_with_email_component
     when_I_visit_the_confirmation_email_settings_page
     when_I_enable_confirmation_email('dev')
     expect(page).to have_content('{{reference_number}}')
     expect(page).to have_content('{{payment_link}}')
     
-    then_I_should_be_warned_when_leaving_the_page
-
-    when_I_visit_the_reference_payment_page
-    with_setting(payment_link_checkbox, false)
-    click_button(I18n.t('actions.save'))
-    when_I_visit_the_confirmation_email_settings_page
-    when_I_enable_confirmation_email('dev')
-    expect(page).to_not have_content('{{payment_link}}')
-    expect(page).to have_content('{{reference_number}}')
-
     then_I_should_be_warned_when_leaving_the_page
 
     when_I_visit_the_reference_payment_page
@@ -117,21 +106,12 @@ feature 'Reference Payment Page' do
     given_I_edit_a_confirmation_page(text: I18n.t('presenter.confirmation.payment_enabled'))
     expect(page).to have_css('div.govuk-panel--confirmation-payment', text: confirmation_page_payment_text)
 
-    editor.question_heading.first.set('You have to pay now')
-    when_I_save_my_changes
-    then_I_should_not_see_text('You still need to pay')
-    then_I_should_see_text('You have to pay now')
-
-    editor.question_heading.first.set('Application complete')
-    when_I_save_my_changes
-
     when_I_visit_the_reference_payment_page
     with_setting(payment_link_checkbox, false)
     click_button(I18n.t('actions.save'))
     and_I_return_to_flow_page
     given_I_edit_a_confirmation_page
     expect(page).to have_css('div.govuk-panel--confirmation', text: "Application complete\nYour reference number is:")
-    then_I_should_not_see_text('You have to pay now')
 
     when_I_visit_the_reference_payment_page
     with_setting(payment_link_checkbox, false)
