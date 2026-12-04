@@ -35,7 +35,7 @@ RSpec.describe Export::S3::Form::MetadataSource do
   let(:setting_1) { double(service_id: 'service-1', name: 'SETTING_A') }
   let(:published_services_data) do
     {
-      'service-1' => { versions: ['v1'] },
+      'service-1' => { versions: %w[v1] },
       'service-2' => { versions: [] }
     }
   end
@@ -113,7 +113,7 @@ RSpec.describe Export::S3::Form::MetadataSource do
 
       it 'fetches each batch from MetadataApiClient' do
         expect(MetadataApiClient::Service).to receive(:published_services)
-          .with(batch: [['service-1', { versions: ['v1'] }]])
+          .with(batch: [['service-1', { versions: %w[v1] }]])
           .once
           .and_return({ services: [service_1] })
         expect(MetadataApiClient::Service).to receive(:published_services)
@@ -155,9 +155,9 @@ RSpec.describe Export::S3::Form::MetadataSource do
       before do
         allow(MetadataApiClient::Service).to receive(:published_services_by_deployment_environment)
           .with(deployment_environments: %w[dev production])
-          .and_return({ 'service-1' => { versions: ['v1'] } })
+          .and_return({ 'service-1' => { versions: %w[v1] } })
         allow(MetadataApiClient::Service).to receive(:published_services)
-          .with(batch: [['service-1', { versions: ['v1'] }]])
+          .with(batch: [['service-1', { versions: %w[v1] }]])
           .and_return({ services: [service_1] })
         allow(ServiceConfiguration).to receive(:where).with(service_id: %w[service-1]).and_return([setting_1])
       end

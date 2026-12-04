@@ -62,7 +62,15 @@ RSpec.describe MetadataApiClient::Service do
   describe '.published_services' do
     let(:publish_service_1) { FactoryBot.create(:publish_service, deployment_environment: 'dev', status: 'completed') }
     let(:publish_service_2) { FactoryBot.create(:publish_service, deployment_environment: 'dev', status: 'publishing') }
-    let(:expected_url) { "#{metadata_api_url}/services/published_metadata?page=1&per_page=20" }
+    let(:expected_url) { "#{metadata_api_url}/services/published_metadata" }
+
+    let(:batch) do
+      [
+        [publish_service_1.service_id, { versions: [publish_service_1.version_id] }],
+        [publish_service_2.service_id, { versions: [publish_service_2.version_id] }]
+      ]
+    end
+
     let(:payload) do
       {
         services: {
@@ -113,7 +121,7 @@ RSpec.describe MetadataApiClient::Service do
     end
 
     it 'returns a list of all the published services with metadata' do
-      response = described_class.published_services(page: 1, per_page: 20, deployment_environments: [])
+      response = described_class.published_services(batch: batch)
       expect(response).to eq(expected_result)
     end
   end
