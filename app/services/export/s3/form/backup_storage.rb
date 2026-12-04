@@ -5,8 +5,7 @@ module Export
     # Thin wrapper around the S3 operations the backup needs.
     class BackupStorage
       DEFAULT_CONTENT_TYPE = 'application/zip'
-
-      attr_reader :bucket, :s3_client
+      attr_reader :bucket
 
       def initialize(bucket:, s3_client:)
         @bucket = bucket
@@ -15,7 +14,7 @@ module Export
 
       def ensure_bucket!
         @s3_client.create_bucket(create_bucket_params)
-      rescue Aws::S3::Errors::BucketAlreadyOwnedByYou, Aws::S3::Errors::BucketAlreadyExists
+      rescue Aws::S3::Errors::BucketAlreadyOwnedByYou
         nil # Already exists; nothing to do.
       end
 
@@ -32,15 +31,13 @@ module Export
 
       private
 
-      # AWS S3 requires an explicit location constraint for regions other than us-east-1.
+      # Regions other than us-east-1 require an explicit location constraint.
       def create_bucket_params
-        params = { bucket: bucket }
-        params[:create_bucket_configuration] = { location_constraint: region } if region.present? && region != 'us-east-1'
-        params
+        { bucket: bucket, create_bucket_configuration: { location_constraint: region } }
       end
 
       def region
-        @s3_client.config&.region
+        @s3_client.config.region
       end
     end
   end
