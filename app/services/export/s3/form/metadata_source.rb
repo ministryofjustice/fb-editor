@@ -47,7 +47,7 @@ module Export
       def each_page_of_services
         published_services.each_slice(@batch_size).map do |batch|
           services = fetch_batch(batch: batch)
-          return if services.empty?
+          break if services.empty?
 
           yield services
         end
