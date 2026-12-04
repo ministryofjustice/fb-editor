@@ -179,5 +179,77 @@ RSpec.describe Export::S3::Form::MetadataSource do
         expect(metadata_source.each_service_version.to_a).to be_empty
       end
     end
+
+    context 'with custom injected service_api and settings_model' do
+      let(:custom_api) { class_double(MetadataApiClient::Service) }
+      let(:custom_settings_model) { class_double(ServiceConfiguration) }
+      let(:custom_source) do
+        described_class.new(
+          batch_size: 10,
+          deployment_environments: %w[test_env],
+          service_api: custom_api,
+          settings_model: custom_settings_model
+        )
+      end
+
+      before do
+        allow(custom_api).to receive(:published_services_by_deployment_environment)
+          .with(deployment_environments: %w[test_env])
+          .and_return({ 'custom-svc' => { versions: %w[v1] } })
+        allow(custom_api).to receive(:published_services)
+          .with(batch: [['custom-svc', { versions: %w[v1] }]])
+          .and_return({ services: [service_1] })
+        allow(custom_settings_model).to receive(:where).with(service_id: %w[service-1]).and_return([setting_1])
+      end
+
+      it 'uses injected dependencies correctly' do
+        entries = custom_source.each_service_version.to_a
+        expect(entries.size).to eq(1)
+        expect(entries.first.service_id).to eq('service-1')
+      end
+    end
+
+    context 'when service metadata contains symbol keys' do
+      let(:service_symbol_keys) do
+        double(
+          id: 'service-sym',
+          name: 'Symbol Service',
+          metadata: {
+            service_created_by: 'user-1',
+            service_created_at: '2026-01-01',
+            service_updated_at: '2026-01-02',
+            items: [{ id: 'item-sym' }],
+            metadata: [
+              {
+                id: 'v-sym',
+                service_id: 'service-sym',
+                data: { title: 'Symbol Form' },
+                created_at: '2026-01-01T00:00:00Z',
+                locale: 'en'
+              }
+            ]
+          }
+        )
+      end
+
+      before do
+        allow(MetadataApiClient::Service).to receive(:published_services_by_deployment_environment)
+          .with(deployment_environments: [])
+          .and_return({ 'service-sym' => { versions: %w[v-sym] } })
+        allow(MetadataApiClient::Service).to receive(:published_services)
+          .with(batch: [['service-sym', { versions: %w[v-sym] }]])
+          .and_return({ services: [service_symbol_keys] })
+        allow(ServiceConfiguration).to receive(:where).with(service_id: %w[service-sym]).and_return([])
+      end
+
+      it 'handles symbol keys properly in service and version entries' do
+        entry = metadata_source.each_service_version.first
+        expect(entry.service_id).to eq('service-sym')
+        expect(entry.service_created_by).to eq('user-1')
+        expect(entry.items).to eq([{ id: 'item-sym' }])
+        expect(entry.versions.first.version_id).to eq('v-sym')
+        expect(entry.versions.first.metadata).to eq({ title: 'Symbol Form' })
+      end
+    end
   end
 end

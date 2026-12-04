@@ -93,6 +93,71 @@ RSpec.describe Export::S3::Form::MetadataBackup do
       end
     end
 
+    context 'when archive writer raises EmptyArchiveError' do
+      it 'rescues and raises MetadataBackup::Error' do
+        travel_to frozen_time do
+          allow(source_mock).to receive(:each_service_version).and_return(enum_mock)
+          allow(archive_writer_mock).to receive(:write).and_raise(
+            Export::S3::Form::ZipArchiveWriter::EmptyArchiveError,
+            'No version metadata files were generated'
+          )
+          expect(storage_mock).not_to receive(:upload)
+
+          expect {
+            backup.call
+          }.to raise_error(Export::S3::Form::MetadataBackup::Error, 'No version metadata files were generated')
+        end
+      end
+    end
+
+    context 'when bucket is not provided and ENV is empty' do
+      around do |example|
+        old_val = ENV['AWS_S3_METADATA_BACKUP_BUCKET']
+        ENV['AWS_S3_METADATA_BACKUP_BUCKET'] = nil
+        example.run
+      ensure
+        ENV['AWS_S3_METADATA_BACKUP_BUCKET'] = old_val
+      end
+
+      it 'raises ArgumentError' do
+        expect {
+          described_class.new(bucket: nil)
+        }.to raise_error(ArgumentError, 'Bucket name is required')
+      end
+    end
+
+    context 'with injected custom dependencies' do
+      let(:custom_logger) { instance_double(ActiveSupport::Logger) }
+      let(:custom_backup) do
+        described_class.new(
+          bucket: 'custom-injected-bucket',
+          source: source_mock,
+          archive_writer: archive_writer_mock,
+          storage: storage_mock,
+          prefix: 'custom-prefix',
+          logger: custom_logger
+        )
+      end
+
+      it 'uses injected dependencies and custom prefix' do
+        travel_to frozen_time do
+          allow(storage_mock).to receive(:bucket).and_return('custom-injected-bucket')
+          expect(custom_logger).to receive(:info).with('[MetadataBackup] Starting metadata backup to s3://custom-injected-bucket/custom-prefix/metadata-backup-20261112T003500Z.zip')
+          expect(source_mock).to receive(:each_service_version).and_return(enum_mock)
+          expect(archive_writer_mock).to receive(:write) do |zip_path, _|
+            File.write(zip_path, 'fake-zip-data')
+          end
+          expect(storage_mock).to receive(:upload).with(
+            file_path: satisfy { |path| path.end_with?('metadata_backup.zip') },
+            key: 'custom-prefix/metadata-backup-20261112T003500Z.zip'
+          )
+          expect(custom_logger).to receive(:info).with('[MetadataBackup] Metadata backup uploaded to s3://custom-injected-bucket/custom-prefix/metadata-backup-20261112T003500Z.zip')
+
+          expect(custom_backup.call).to eq('custom-prefix/metadata-backup-20261112T003500Z.zip')
+        end
+      end
+    end
+
     context 'with default bucket from ENV' do
       subject(:default_backup) { described_class.new }
 

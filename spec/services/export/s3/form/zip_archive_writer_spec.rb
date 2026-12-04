@@ -14,10 +14,12 @@ RSpec.describe Export::S3::Form::ZipArchiveWriter do
 
   describe '#write' do
     context 'when services list is empty' do
-      it 'raises EmptyArchiveError' do
+      it 'raises EmptyArchiveError and removes the empty file' do
         expect {
           writer.write(zip_path, [])
         }.to raise_error(Export::S3::Form::ZipArchiveWriter::EmptyArchiveError, 'No version metadata files were generated')
+
+        expect(File.exist?(zip_path)).to be(false)
       end
     end
 
@@ -98,6 +100,44 @@ RSpec.describe Export::S3::Form::ZipArchiveWriter do
         Zip::File.open(zip_path) do |zip|
           entries = zip.entries.map(&:name)
           expect(entries).to contain_exactly('min-service/service.json')
+        end
+      end
+
+      it 'handles versions with nil or invalid created_at gracefully' do
+        frozen_time = Time.zone.parse('2026-12-04T12:00:00Z')
+        travel_to frozen_time do
+          version_nil_date = Export::S3::Form::MetadataSource::VersionEntry.new(
+            version_id: 'v-nil',
+            service_id: 'service-nil-date',
+            metadata: { 'title' => 'Nil Date Form' },
+            created_at: nil,
+            locale: 'en',
+            deployment_environments: 'production'
+          )
+          version_invalid_date = Export::S3::Form::MetadataSource::VersionEntry.new(
+            version_id: 'v-invalid',
+            service_id: 'service-nil-date',
+            metadata: { 'title' => 'Invalid Date Form' },
+            created_at: 'not-a-date',
+            locale: 'en',
+            deployment_environments: 'production'
+          )
+          service = Export::S3::Form::MetadataSource::ServiceEntry.new(
+            service_id: 'service-nil-date',
+            service_name: 'Nil Date Service',
+            versions: [version_nil_date, version_invalid_date]
+          )
+
+          writer.write(zip_path, [service])
+
+          Zip::File.open(zip_path) do |zip|
+            entries = zip.entries.map(&:name)
+            expect(entries).to contain_exactly(
+              'service-nil-date/service.json',
+              'service-nil-date/version_20261204T120000_en_production_v-nil.json',
+              'service-nil-date/version_20261204T120000_en_production_v-invalid.json'
+            )
+          end
         end
       end
     end

@@ -14,14 +14,23 @@ module Export
     class MetadataSource
       class Error < StandardError; end
 
+      DEFAULT_BATCH_SIZE = 20
+
       VersionEntry = Struct.new(:version_id, :service_id, :metadata, :created_at, :locale, :deployment_environments, keyword_init: true)
       ServiceEntry = Struct.new(:service_id, :service_name, :settings, :items, :versions, :service_created_by, :service_created_at, :service_updated_at, keyword_init: true)
 
-      def initialize(batch_size:, deployment_environments: [])
+      attr_reader :batch_size, :deployment_environments, :service_api, :settings_model
+
+      def initialize(
+        batch_size: DEFAULT_BATCH_SIZE,
+        deployment_environments: [],
+        service_api: MetadataApiClient::Service,
+        settings_model: ServiceConfiguration
+      )
         @batch_size = batch_size
-        @service_api = MetadataApiClient::Service
-        @settings_model = ServiceConfiguration
-        @deployment_environments = deployment_environments
+        @service_api = service_api
+        @settings_model = settings_model
+        @deployment_environments = Array(deployment_environments)
       end
 
       # Yields one ServiceEntry per service, each holding all of its versions.
@@ -41,13 +50,15 @@ module Export
       private
 
       def published_services
-        @published_services ||= MetadataApiClient::Service.published_services_by_deployment_environment(deployment_environments: @deployment_environments)
+        @published_services ||= @service_api.published_services_by_deployment_environment(
+          deployment_environments: @deployment_environments
+        ) || {}
       end
 
       def each_page_of_services
-        published_services.each_slice(@batch_size).map do |batch|
+        published_services.each_slice(@batch_size).each do |batch|
           services = fetch_batch(batch: batch)
-          return if services.empty?
+          next if services.empty?
 
           yield services
         end
@@ -55,6 +66,8 @@ module Export
 
       # One query per page of services instead of one per service.
       def load_settings(service_ids)
+        return {} if service_ids.empty?
+
         @settings_model.where(service_id: service_ids).to_a.group_by(&:service_id)
       end
 
@@ -64,28 +77,28 @@ module Export
         ServiceEntry.new(
           service_id: service.id,
           service_name: service.name,
-          service_created_by: payload['service_created_by'],
-          service_created_at: payload['service_created_at'],
-          service_updated_at: payload['service_updated_at'],
+          service_created_by: payload['service_created_by'] || payload[:service_created_by],
+          service_created_at: payload['service_created_at'] || payload[:service_created_at],
+          service_updated_at: payload['service_updated_at'] || payload[:service_updated_at],
           settings: settings,
-          items: payload['items'] || [],
-          versions: Array(payload['metadata']).map { |version| build_version_entry(version) }
+          items: payload['items'] || payload[:items] || [],
+          versions: Array(payload['metadata'] || payload[:metadata]).map { |version| build_version_entry(version) }
         )
       end
 
       def build_version_entry(version)
         VersionEntry.new(
-          version_id: version['id'],
-          service_id: version['service_id'],
-          metadata: version['data'],
-          created_at: version['created_at'],
-          locale: version['locale'],
+          version_id: version['id'] || version[:id],
+          service_id: version['service_id'] || version[:service_id],
+          metadata: version['data'] || version[:data],
+          created_at: version['created_at'] || version[:created_at],
+          locale: version['locale'] || version[:locale],
           deployment_environments: @deployment_environments.join('_')
         )
       end
 
       def fetch_batch(batch:)
-        response = @service_api.published_services(batch:)
+        response = @service_api.published_services(batch: batch)
         Array(response && response[:services])
       end
     end

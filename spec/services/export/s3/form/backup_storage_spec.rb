@@ -19,10 +19,32 @@ RSpec.describe Export::S3::Form::BackupStorage do
       backup_storage.ensure_bucket!
     end
 
+    context 'when region is us-east-1' do
+      let(:config) { double(region: 'us-east-1') }
+
+      it 'creates the bucket without location constraint' do
+        expect(s3_client).to receive(:create_bucket).with({ bucket: bucket })
+
+        backup_storage.ensure_bucket!
+      end
+    end
+
     context 'when bucket is already owned by user' do
       before do
         allow(s3_client).to receive(:create_bucket).and_raise(
           Aws::S3::Errors::BucketAlreadyOwnedByYou.new(nil, 'Bucket already owned')
+        )
+      end
+
+      it 'rescues the error and returns nil' do
+        expect(backup_storage.ensure_bucket!).to be_nil
+      end
+    end
+
+    context 'when bucket already exists' do
+      before do
+        allow(s3_client).to receive(:create_bucket).and_raise(
+          Aws::S3::Errors::BucketAlreadyExists.new(nil, 'Bucket already exists')
         )
       end
 
