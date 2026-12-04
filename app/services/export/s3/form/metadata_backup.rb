@@ -7,7 +7,7 @@ module Export
     # Orchestrates a full metadata backup: reads every service version from the
     # Metadata API, packs it into a ZIP archive and uploads it to S3.
     #
-    # Export::S3::Form::MetadataBackup.call(bucket: ENV.fetch("AWS_S3_METADATA_BACKUP_BUCKET"), BATCH_SIZE: SERVICES_TO_FETCH_PER_BATCH) # => "metadata-backups/metadata-backup-20261102T120000Z.zip"
+    # Export::S3::Form::MetadataBackup.call(bucket: ENV.fetch("AWS_S3_METADATA_BACKUP_BUCKET"), batch_size: SERVICES_TO_FETCH_PER_BATCH) # => "metadata-backups/metadata-backup-20261102T120000Z.zip"
     class MetadataBackup
       class Error < StandardError; end
 
