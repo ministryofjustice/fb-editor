@@ -8,7 +8,7 @@ module Export
     # Services are fetched page by page and yielded lazily, so memory use stays
     # flat regardless of how many services exist.
     #
-    #   source = Export::S3::Form::MetadataSource.new(per_page: 20)
+    #   source = Export::S3::Form::MetadataSource.new(batch_size: 20)
     #   source.each_service_version { |entry| ... } # entry is a ServiceEntry
     #   source.each_service_version.first(5)        # also works without a block
     class MetadataSource
@@ -17,8 +17,8 @@ module Export
       VersionEntry = Struct.new(:version_id, :service_id, :metadata, :created_at, :locale, :deployment_environments, keyword_init: true)
       ServiceEntry = Struct.new(:service_id, :service_name, :settings, :items, :versions, :service_created_by, :service_created_at, :service_updated_at, keyword_init: true)
 
-      def initialize(per_page:, deployment_environments: [])
-        @per_page = per_page
+      def initialize(batch_size:, deployment_environments: [])
+        @batch_size = batch_size
         @service_api = MetadataApiClient::Service
         @settings_model = ServiceConfiguration
         @deployment_environments = deployment_environments
@@ -40,14 +40,16 @@ module Export
 
       private
 
+      def published_services
+        @published_services ||= MetadataApiClient::Service.published_services_by_deployment_environment(deployment_environments: @deployment_environments)
+      end
+
       def each_page_of_services
-        page = 1
-        loop do
-          services = fetch_page(page)
-          return if services.empty?
+        published_services.each_slice(@batch_size).map do |batch|
+          services = fetch_batch(batch: batch)
+          break if services.empty?
 
           yield services
-          page += 1
         end
       end
 
@@ -82,8 +84,8 @@ module Export
         )
       end
 
-      def fetch_page(page)
-        response = @service_api.published_services(page: page, per_page: @per_page, deployment_environments: @deployment_environments)
+      def fetch_batch(batch:)
+        response = @service_api.published_services(batch:)
         Array(response && response[:services])
       end
     end
