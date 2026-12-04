@@ -18,10 +18,19 @@ module MetadataApiClient
 
     def self.published_services(batch:)
       payload = { services: batch.to_h }
-      Rails.logger.info "\nPAYLOAD:\n#{payload}\n"
+      Rails.logger.info "\nREQUEST:\n"
+      Rails.logger.info "BATCH:\n#{batch.to_h}"
+      Rails.logger.info "BATCH SERVICE IDS:\n#{batch.to_h.keys}"
+      Rails.logger.info "BATCH SERVICE COUNT:\n#{batch.to_h.keys.size}"
+      Rails.logger.info "PAYLOAD:\n#{payload}\n"
       response = connection.post('/services/published_metadata') { |req|
         req.body = payload.to_json
       }.body
+
+      Rails.logger.info "\nRESPONSE:\n"
+      Rails.logger.info "TOTAL SERVICES:\n#{response['total_services']}"
+      Rails.logger.info "SERVICE COUNT:\n#{response['services'].count}"
+      Rails.logger.info "SERVICE_IDS:\n#{response['services'].pluck("service_id")}"
 
       {
         total_services: response['total_services'],

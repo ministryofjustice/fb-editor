@@ -21,6 +21,9 @@ module Export
         count = 0
 
         Zip::OutputStream.open(zip_path) do |zip|
+
+          Rails.logger.info "ZIP SERVICE COUNT:\n#{services.count}\n"
+
           services.each do |service|
             zip.put_next_entry(file_path(service, 'service.json'))
             zip.write(JSON.pretty_generate({
