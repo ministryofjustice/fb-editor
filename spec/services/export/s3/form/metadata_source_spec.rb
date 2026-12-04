@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Export::S3::Form::MetadataSource do
-  subject(:metadata_source) { described_class.new(per_page: per_page) }
+  subject(:metadata_source) { described_class.new(batch_size: batch_size) }
 
-  let(:per_page) { 2 }
+  let(:batch_size) { 2 }
   let(:service_1) do
     double(
       id: 'service-1',
@@ -33,6 +33,12 @@ RSpec.describe Export::S3::Form::MetadataSource do
     )
   end
   let(:setting_1) { double(service_id: 'service-1', name: 'SETTING_A') }
+  let(:published_services_data) do
+    {
+      'service-1' => { versions: ['v1'] },
+      'service-2' => { versions: [] }
+    }
+  end
 
   before do
     allow(ServiceConfiguration).to receive(:where).with(service_id: %w[service-1 service-2]).and_return([setting_1])
@@ -47,12 +53,12 @@ RSpec.describe Export::S3::Form::MetadataSource do
 
     context 'with a block' do
       before do
-        allow(MetadataApiClient::Service).to receive(:published_services).with(page: 1, per_page: 2, deployment_environments: []).and_return(
-          { services: [service_1, service_2] }
-        )
-        allow(MetadataApiClient::Service).to receive(:published_services).with(page: 2, per_page: 2, deployment_environments: []).and_return(
-          { services: [] }
-        )
+        allow(MetadataApiClient::Service).to receive(:published_services_by_deployment_environment)
+          .with(deployment_environments: [])
+          .and_return(published_services_data)
+        allow(MetadataApiClient::Service).to receive(:published_services)
+          .with(batch: published_services_data.to_a)
+          .and_return({ services: [service_1, service_2] })
       end
 
       it 'yields ServiceEntry for each service with settings and versions' do
@@ -74,6 +80,7 @@ RSpec.describe Export::S3::Form::MetadataSource do
         expect(version.metadata).to eq({ 'title' => 'Form 1' })
         expect(version.created_at).to eq('2026-01-01T00:00:00Z')
         expect(version.locale).to eq('en')
+        expect(version.deployment_environments).to eq('')
 
         entry_2 = entries.second
         expect(entry_2.service_id).to eq('service-2')
@@ -83,11 +90,39 @@ RSpec.describe Export::S3::Form::MetadataSource do
         expect(entry_2.versions).to eq([])
       end
 
-      it 'paginates through all pages until an empty page is returned' do
-        expect(MetadataApiClient::Service).to receive(:published_services).with(page: 1, per_page: 2, deployment_environments: []).once
-        expect(MetadataApiClient::Service).to receive(:published_services).with(page: 2, per_page: 2, deployment_environments: []).once
+      it 'fetches services in batches' do
+        expect(MetadataApiClient::Service).to receive(:published_services)
+          .with(batch: published_services_data.to_a)
+          .once
+          .and_return({ services: [service_1, service_2] })
 
         metadata_source.each_service_version.to_a
+      end
+    end
+
+    context 'with multiple batches' do
+      let(:batch_size) { 1 }
+
+      before do
+        allow(MetadataApiClient::Service).to receive(:published_services_by_deployment_environment)
+          .with(deployment_environments: [])
+          .and_return(published_services_data)
+        allow(ServiceConfiguration).to receive(:where).with(service_id: %w[service-1]).and_return([setting_1])
+        allow(ServiceConfiguration).to receive(:where).with(service_id: %w[service-2]).and_return([])
+      end
+
+      it 'fetches each batch from MetadataApiClient' do
+        expect(MetadataApiClient::Service).to receive(:published_services)
+          .with(batch: [['service-1', { versions: ['v1'] }]])
+          .once
+          .and_return({ services: [service_1] })
+        expect(MetadataApiClient::Service).to receive(:published_services)
+          .with(batch: [['service-2', { versions: [] }]])
+          .once
+          .and_return({ services: [service_2] })
+
+        entries = metadata_source.each_service_version.to_a
+        expect(entries.size).to eq(2)
       end
     end
 
@@ -95,12 +130,12 @@ RSpec.describe Export::S3::Form::MetadataSource do
       let(:service_empty_metadata) { double(id: 'service-nil', name: 'Empty', metadata: nil) }
 
       before do
-        allow(MetadataApiClient::Service).to receive(:published_services).with(page: 1, per_page: 2, deployment_environments: []).and_return(
-          { services: [service_empty_metadata] }
-        )
-        allow(MetadataApiClient::Service).to receive(:published_services).with(page: 2, per_page: 2, deployment_environments: []).and_return(
-          { services: [] }
-        )
+        allow(MetadataApiClient::Service).to receive(:published_services_by_deployment_environment)
+          .with(deployment_environments: [])
+          .and_return({ 'service-nil' => { versions: [] } })
+        allow(MetadataApiClient::Service).to receive(:published_services)
+          .with(batch: [['service-nil', { versions: [] }]])
+          .and_return({ services: [service_empty_metadata] })
         allow(ServiceConfiguration).to receive(:where).with(service_id: %w[service-nil]).and_return([])
       end
 
@@ -109,6 +144,39 @@ RSpec.describe Export::S3::Form::MetadataSource do
         expect(entry.service_id).to eq('service-nil')
         expect(entry.items).to eq([])
         expect(entry.versions).to eq([])
+      end
+    end
+
+    context 'when deployment_environments are provided' do
+      subject(:metadata_source) do
+        described_class.new(batch_size: batch_size, deployment_environments: %w[dev production])
+      end
+
+      before do
+        allow(MetadataApiClient::Service).to receive(:published_services_by_deployment_environment)
+          .with(deployment_environments: %w[dev production])
+          .and_return({ 'service-1' => { versions: ['v1'] } })
+        allow(MetadataApiClient::Service).to receive(:published_services)
+          .with(batch: [['service-1', { versions: ['v1'] }]])
+          .and_return({ services: [service_1] })
+        allow(ServiceConfiguration).to receive(:where).with(service_id: %w[service-1]).and_return([setting_1])
+      end
+
+      it 'passes deployment_environments to the API client and sets deployment_environments on VersionEntry' do
+        entry = metadata_source.each_service_version.first
+        expect(entry.versions.first.deployment_environments).to eq('dev_production')
+      end
+    end
+
+    context 'when no published services exist' do
+      before do
+        allow(MetadataApiClient::Service).to receive(:published_services_by_deployment_environment)
+          .with(deployment_environments: [])
+          .and_return({})
+      end
+
+      it 'yields nothing' do
+        expect(metadata_source.each_service_version.to_a).to be_empty
       end
     end
   end

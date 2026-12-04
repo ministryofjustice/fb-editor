@@ -41,7 +41,7 @@ module Export
       private
 
       def published_services
-        @published_services ||= MetadataApiClient::Service.published_services_by_deployment_environment(deployment_environments: [])
+        @published_services ||= MetadataApiClient::Service.published_services_by_deployment_environment(deployment_environments: @deployment_environments)
       end
 
       def each_page_of_services

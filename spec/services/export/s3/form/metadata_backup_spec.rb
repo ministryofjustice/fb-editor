@@ -4,13 +4,13 @@ RSpec.describe Export::S3::Form::MetadataBackup do
   subject(:backup) do
     described_class.new(
       bucket: bucket,
-      services_per_page: per_page,
+      batch_size: batch_size,
       ensure_bucket: ensure_bucket
     )
   end
 
   let(:bucket) { 'custom-backup-bucket' }
-  let(:per_page) { 50 }
+  let(:batch_size) { 50 }
   let(:ensure_bucket) { false }
 
   let(:source_mock) { instance_double(Export::S3::Form::MetadataSource) }
@@ -19,7 +19,7 @@ RSpec.describe Export::S3::Form::MetadataBackup do
   let(:enum_mock) { double('Enumerator') }
 
   before do
-    allow(Export::S3::Form::MetadataSource).to receive(:new).with(per_page: per_page, deployment_environments: []).and_return(source_mock)
+    allow(Export::S3::Form::MetadataSource).to receive(:new).with(batch_size: batch_size, deployment_environments: []).and_return(source_mock)
     allow(Export::S3::Form::ZipArchiveWriter).to receive(:new).and_return(archive_writer_mock)
     allow(Export::S3::Form::BackupStorage).to receive(:new).with(
       bucket: bucket,
@@ -105,7 +105,7 @@ RSpec.describe Export::S3::Form::MetadataBackup do
       end
 
       before do
-        allow(Export::S3::Form::MetadataSource).to receive(:new).with(per_page: 20, deployment_environments: []).and_return(source_mock)
+        allow(Export::S3::Form::MetadataSource).to receive(:new).with(batch_size: 20, deployment_environments: []).and_return(source_mock)
         allow(Export::S3::Form::BackupStorage).to receive(:new).with(
           bucket: 'env-bucket',
           s3_client: kind_of(Aws::S3::Client)
@@ -113,7 +113,7 @@ RSpec.describe Export::S3::Form::MetadataBackup do
         allow(storage_mock).to receive(:bucket).and_return('env-bucket')
       end
 
-      it 'uses the bucket from ENV and default per_page' do
+      it 'uses the bucket from ENV and default batch_size' do
         travel_to frozen_time do
           allow(source_mock).to receive(:each_service_version).and_return(enum_mock)
           allow(archive_writer_mock).to receive(:write) do |zip_path, _|
