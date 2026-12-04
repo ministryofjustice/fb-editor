@@ -30,7 +30,7 @@ module MetadataApiClient
       Rails.logger.info "\nRESPONSE:\n"
       Rails.logger.info "TOTAL SERVICES:\n#{response['total_services']}"
       Rails.logger.info "SERVICE COUNT:\n#{response['services'].count}"
-      Rails.logger.info "SERVICE_IDS:\n#{response['services'].pluck("service_id")}"
+      Rails.logger.info "SERVICE_IDS:\n#{response['services'].pluck('service_id')}"
 
       {
         total_services: response['total_services'],
