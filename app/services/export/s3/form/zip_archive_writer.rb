@@ -21,7 +21,6 @@ module Export
         count = 0
 
         Zip::OutputStream.open(zip_path) do |zip|
-
           Rails.logger.info "ZIP SERVICE COUNT:\n#{services.count}\n"
 
           services.each do |service|
