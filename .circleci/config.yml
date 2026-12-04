@@ -437,7 +437,7 @@ workflows:
           filters:
             branches:
               only:
-                - main
+                - CDPTKAN-1156-request-services-in-batches
       - build_workers_image:
           context: *context
           requires:
@@ -449,7 +449,7 @@ workflows:
           filters:
             branches:
               only:
-                - main
+                - CDPTKAN-1156-request-services-in-batches
       - deploy_to_test_eks:
           context: *context
           requires:
