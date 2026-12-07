@@ -677,8 +677,10 @@ feature 'Component validations' do
   end
 
   def and_I_click_save
-    sleep(1)
+    expect(page).to have_no_css('.ui-dialog', visible: true)
     click_button(I18n.t('actions.save'))
+    then_the_save_should_have_finished
+    wait_for_javascript
   end
 
   def then_I_should_see_the_string_regex_validations

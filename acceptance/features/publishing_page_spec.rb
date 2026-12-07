@@ -295,6 +295,7 @@ end
     else
       editor.production_tab.click
     end
+    wait_for_javascript
   end
 
   def then_I_should_see_the_declarations_checkboxes
@@ -389,6 +390,7 @@ end
   def when_I_visit_the_publishing_page
     sleep 0.5 # Allow time for the page to load
     editor.publishing_link.click
+    wait_for_javascript
   end
 
   def and_I_want_to_publish(button_environment)
@@ -409,6 +411,7 @@ end
 
   def and_I_save_my_email_settings
     click_button(I18n.t("settings.submission.#{environment}.save_button"))
+    wait_for_javascript
   end
 
   def then_username_and_password_should_be_the_default(environment)

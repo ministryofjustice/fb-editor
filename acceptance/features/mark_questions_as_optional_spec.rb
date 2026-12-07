@@ -37,8 +37,8 @@ feature 'Mark question as optional' do
       page.click_button 'Start now'
       expect(page).to have_content('Full name (optional)')
       page.click_button 'Continue'
-      expect(page.text).to_not include('Full name')
       expect(page).to have_content('Option')
+      expect(page.text).to_not include('Full name')
     end
   end
 end
