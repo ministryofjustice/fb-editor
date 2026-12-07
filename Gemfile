@@ -64,7 +64,7 @@ group :development, :test do
   gem 'simplecov'
   gem 'simplecov-console'
   gem 'site_prism', '~> 6.0'
-  gem 'webmock', '~> 3.39.0'
+  gem 'webmock', '~> 3.42.0'
 end
 
 group :development do
@@ -72,7 +72,7 @@ group :development do
   gem 'binding_of_caller'
   gem 'listen', '~> 3.10'
   gem 'rubocop'
-  gem 'rubocop-govuk', '~> 5.2.0'
+  gem 'rubocop-govuk', '~> 6.0.0'
   gem 'ruby-lsp'
   gem 'spring'
   gem 'spring-watcher-listen', '~> 2.1.0'
