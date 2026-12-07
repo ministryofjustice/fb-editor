@@ -12,7 +12,7 @@
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": "^8.0.0",
     "@rails/actioncable": "^8.1.401",
-    "@rails/activestorage": "^7.0.4",
+    "@rails/activestorage": "^8.1.401",
     "@rails/ujs": "^7.1.600",
     "@rspack/cli": "^2.2.9",
     "@rspack/core": "^2.2.9",
