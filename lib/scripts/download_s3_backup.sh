@@ -105,7 +105,7 @@ rails_runner '
 
 # 4. copy from the pod to the local machine
 echo "Copying to local: ${OUTPUT}"
-kubectl cp "${NAMESPACE}/${POD}:${REMOTE_FILE}" "$OUTPUT"
+kubectl cp --retries=10 "${NAMESPACE}/${POD}:${REMOTE_FILE}" "$OUTPUT"
 
 # 5. clean up the temp file in the pod
 kubectl exec -n "$NAMESPACE" "$POD" -- rm -f "$REMOTE_FILE"
