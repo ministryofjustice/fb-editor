@@ -437,7 +437,7 @@ workflows:
           filters:
             branches:
               only:
-                - main
+                - cdptkan-1688-fix-flaky-tests
       - build_workers_image:
           context: *context
           requires:
@@ -449,7 +449,7 @@ workflows:
           filters:
             branches:
               only:
-                - main
+                - cdptkan-1688-fix-flaky-tests
       - deploy_to_test_eks:
           context: *context
           requires:
