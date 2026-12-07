@@ -57,4 +57,5 @@ contentLoaded(window, () => {
   preventCookieBannerInPreview();
   supportGovUkContent();
   initializeMultifileUploadPage();
+  document.documentElement.dataset.javascriptReady = "true";
 });

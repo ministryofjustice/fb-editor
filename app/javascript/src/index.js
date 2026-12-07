@@ -105,4 +105,5 @@ switch (controllerAndAction()) {
 $(document).ready(() => {
   new Controller(app);
   GOVUKFrontend.initAll();
+  document.documentElement.dataset.javascriptReady = "true";
 });

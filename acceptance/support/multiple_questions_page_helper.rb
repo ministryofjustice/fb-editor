@@ -29,7 +29,13 @@ module MultipleQuestionsPageHelper
   end
 
   def and_I_add_a_content_area
+    components_before = all('editable-content[data-config]').count
     editor.content_component.click
+    expect(page).to have_css(
+      'editable-content[data-config]',
+      count: components_before + 1
+    )
+    wait_for_javascript
   end
 
   def and_I_update_the_components

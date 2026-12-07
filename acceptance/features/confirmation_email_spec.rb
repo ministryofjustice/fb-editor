@@ -28,7 +28,7 @@ feature 'Confirmation email' do
     when_I_visit_the_confirmation_email_settings_page
     when_I_enable_confirmation_email('dev')
     then_I_fill_in_reply_to_email('valid_email@justice.gov.uk', 'dev')
-    click_button(I18n.t('settings.submission.dev.save_button'))
+    and_I_save_confirmation_email_settings('dev')
 
     and_I_return_to_flow_page
     and_I_click_to_delete_email_component(question)
@@ -37,7 +37,7 @@ feature 'Confirmation email' do
 
     when_I_visit_the_confirmation_email_settings_page
     when_I_disable_confirmation_email('dev')
-    click_button(I18n.t('settings.submission.dev.save_button'))
+    and_I_save_confirmation_email_settings('dev')
     and_I_return_to_flow_page
     and_I_click_to_delete_email_component(question)
     then_I_should_see_the_default_delete_modal
@@ -50,7 +50,7 @@ feature 'Confirmation email' do
     when_I_visit_the_confirmation_email_settings_page
     when_I_enable_confirmation_email('dev')
     then_I_fill_in_reply_to_email('valid_email@justice.gov.uk', 'dev')
-    click_button(I18n.t('settings.submission.dev.save_button'))
+    and_I_save_confirmation_email_settings('dev')
 
     and_I_return_to_flow_page
     and_I_click_to_delete_email_component(multiple_question_page)
@@ -67,7 +67,7 @@ feature 'Confirmation email' do
 
     when_I_visit_the_confirmation_email_settings_page
     when_I_disable_confirmation_email('dev')
-    click_button(I18n.t('settings.submission.dev.save_button'))
+    and_I_save_confirmation_email_settings('dev')
 
     and_I_return_to_flow_page
     and_I_edit_the_page(url: multiple_question_page)
@@ -170,6 +170,11 @@ feature 'Confirmation email' do
     input.fill_in(with: email)
   end
 
+  def and_I_save_confirmation_email_settings(environment)
+    click_button(I18n.t("settings.submission.#{environment}.save_button"))
+    wait_for_javascript
+  end
+
   def then_I_should_see_email_component_question_selected
     expect(page).to have_select('confirmation_email_settings[confirmation_email_component_id]', selected: question)
   end
@@ -201,7 +206,7 @@ feature 'Confirmation email' do
 
   ## Delete an email component
   def and_I_click_to_delete_email_component(question)
-    page.find('.flow-thumbnail', text: question).hover
+    editor.flow_thumbnail(question).hover
     and_I_click_on_the_three_dots
     editor.delete_page_link.click
   end
@@ -212,7 +217,7 @@ feature 'Confirmation email' do
   end
 
   def and_the_component_is_deleted(question, remaining:)
-    expect(page).to_not have_selector('h2', text: question)
+    expect(page).to_not have_selector('h2', text: question, exact_text: true)
     expect(page).to have_selector('.Question', count: remaining)
   end
 

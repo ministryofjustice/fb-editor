@@ -28,6 +28,7 @@ module CommonSteps
 
   def given_I_am_logged_in(admin: true)
     editor.load
+    wait_for_javascript
     page.find('#main-content', visible: true)
     editor.sign_in_button.click
 
@@ -68,6 +69,7 @@ module CommonSteps
   end
 
   def verify_logged_in(admin)
+    wait_for_javascript
     admin ? user_sees_create_new_form_button : user_sees_create_new_form_link
   end
 
@@ -92,6 +94,7 @@ module CommonSteps
 
   def given_I_have_a_service_fixture(name: generate_service_name, fixture: nil)
     visit admin_test_service_path(name, fixture)
+    wait_for_javascript
   end
 
   def given_I_have_another_service
@@ -202,7 +205,7 @@ module CommonSteps
   end
 
   def and_I_edit_the_page(url:)
-    page.find('.govuk-link .text', text: url).click
+    page.find('.govuk-link .text', text: url, exact_text: true).click
   end
 
   def and_I_return_to_flow_page
@@ -211,6 +214,7 @@ module CommonSteps
     editor.pages_link.click
   ensure
     page.find('#main-content', visible: true)
+    wait_for_javascript
   end
 
   def and_I_change_the_page_heading(heading)
@@ -239,10 +243,12 @@ module CommonSteps
 
   def when_I_create_the_service
     editor.modal_create_service_button.click
+    wait_for_javascript
   end
 
   def when_I_add_the_page
     editor.add_page_submit_button.last.click
+    wait_for_javascript
   end
 
   def when_I_preview_the_page(page_title)
@@ -253,9 +259,11 @@ module CommonSteps
   def when_I_click_preview_page
     and_I_click_on_the_three_dots
 
-    window_opened_by do
+    preview_window = window_opened_by do
       editor.preview_page_link.click
     end
+    within_window(preview_window) { wait_for_javascript }
+    preview_window
   end
 
   def then_I_should_preview_the_page(preview_page)
@@ -282,6 +290,8 @@ module CommonSteps
   end
 
   def then_the_flow_should_be(expected_titles)
+    wait_for_javascript
+
     # The flow page reloads after a move or undo. Check the order once a
     # second for up to 15 seconds, instead of reading it only once.
     15.times do
@@ -353,9 +363,11 @@ module CommonSteps
   end
 
   def and_I_preview_the_form
-    window_opened_by do
+    preview_window = window_opened_by do
       editor.preview_form_button.click
     end
+    within_window(preview_window) { wait_for_javascript }
+    preview_window
   end
 
   def and_I_add_a_page_url(url = nil)
@@ -405,6 +417,8 @@ module CommonSteps
   end
 
   def element_output(element)
+    element.find('[data-element="editable-content-root"]', visible: :all)
+
     # content component elements
     element.find('[data-element="editable-content-output"] p', visible: :all, wait: 2)
   rescue Capybara::ElementNotFound
@@ -423,17 +437,18 @@ module CommonSteps
       and_I_add_a_multiple_page_content_component
     end
 
+    and_the_content_component_has_the_optional_content
     component = editor.editable_content_areas.last
-    and_the_content_component_has_the_optional_content(component)
     when_I_change_editable_content(component, content: content)
   end
 
-  def and_the_content_component_has_the_optional_content(component)
+  def and_the_content_component_has_the_optional_content
     editor.service_name.click # click outside to close the editable component
 
     # the output element p tag of a content component is the thing which has
     # the actual text in it
-    output_component = component.find('[data-element="editable-content-output"]', visible: false)
+    component = editor.editable_content_areas.last
+    output_component = element_output(component)
     expect(output_component.text).to eq(optional_content)
   end
 
@@ -457,7 +472,7 @@ module CommonSteps
   def when_I_want_to_select_component_properties(attribute, text)
     # The attribute might be h2 (heading) which is inside a component container.
     # We want to click the properties button for THAT component.
-    element = page.find(attribute, text: text)
+    element = page.find(attribute, text: text, exact_text: true)
     component_container = element.ancestor('.Question, [data-fb-content-id]')
     component_container.scroll_to(:center)
     
@@ -642,6 +657,7 @@ module CommonSteps
 
     # Wait for the modal to close indicating the action completed
     expect(page).to have_no_css('.ui-dialog', wait: Capybara.default_max_wait_time)
+    wait_for_javascript
   end
 
   def and_I_select_a_target(target)
@@ -658,6 +674,14 @@ module CommonSteps
 
     # Optional: ensure main content is visible again
     expect(page).to have_css('#main-content', visible: true)
+    wait_for_javascript
+  end
+
+  def wait_for_javascript
+    expect(page).to have_css(
+      'html[data-javascript-ready="true"]',
+      visible: :all
+    )
   end
 
   def then_I_should_see_the_move_target_list(page_title)
