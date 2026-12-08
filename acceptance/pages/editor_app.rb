@@ -125,9 +125,20 @@ class EditorApp < SitePrism::Page
   def click_move_page_link(flow_title)
     menu_label = I18n.t('pages.flow_page_menu_label', title: flow_title)
     activator = find("button[aria-label='#{menu_label}']", visible: true)
-    menu = find("[role='menu'][aria-labelledby='#{activator[:id]}']", visible: true)
+    activator.scroll_to(:center)
 
-    menu.find(:link, I18n.t('actions.move_page'), visible: true).click
+    if activator[:'aria-expanded'] != 'true'
+      activator.click
+      activator = find(
+        "button[aria-label='#{menu_label}'][aria-expanded='true']",
+        visible: true
+      )
+    end
+
+    menu = find("[role='menu'][aria-labelledby='#{activator[:id]}']", visible: true)
+    move_link = menu.find(:link, I18n.t('actions.move_page'), visible: true)
+    move_link.scroll_to(:center)
+    move_link.click
   end
 
   def main_flow_titles
