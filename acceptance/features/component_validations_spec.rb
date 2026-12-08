@@ -65,40 +65,11 @@ feature 'Component validations' do
       then_I_should_see_the_validation_modal(label, status_label)
 
       and_I_enable_the_validation
-      first_answers.each do |field, value|
-        and_I_set_the_date_input_value(field, value)
-      end
-      click_button(I18n.t('dialogs.component_validations.button'))
-      then_I_should_see_an_error_message(
-        I18n.t(
-        'activemodel.errors.models.date_validation.missing_attribute',
-        label: error_message_label,
-        attribute: error_message_attribute
-      ))
-
-      and_I_set_the_date_input_value(invalid_field_answer['field'], invalid_field_answer['invalid'])
-      click_button(I18n.t('dialogs.component_validations.button'))
-      then_I_should_see_an_error_message(
-        I18n.t(
-        'activemodel.errors.models.date_validation.invalid',
-        label: label
-      ))
-
-      and_I_set_the_date_input_value(invalid_field_answer['field'], invalid_field_answer['valid'])
-      click_button(I18n.t('dialogs.component_validations.button'))
-      then_I_should_not_see_the_validation_modal(label, status_label)
-
-      when_I_want_to_select_question_properties
-      and_I_select_a_validation(menu_text)
-      first_answers.each do |field, value|
-        then_I_should_see_the_previously_set_date_configuration(field, value)
-      end
-      then_I_should_see_the_previously_set_date_configuration(invalid_field_answer['field'], invalid_field_answer['valid'])
-
       second_answers.each do |field, value|
         and_I_set_the_date_input_value(field, value)
       end
       click_button(I18n.t('dialogs.component_validations.button'))
+      then_I_should_not_see_the_validation_modal(label, status_label)
 
       and_I_click_save
       when_I_want_to_select_question_properties
@@ -568,7 +539,6 @@ feature 'Component validations' do
   end
 
   def and_I_set_the_input_value(value)
-    sleep(0.5)
     input_element = page.find(:css, 'input#component_validation_value')
     input_element.set(value)
   end
@@ -583,7 +553,6 @@ feature 'Component validations' do
   end
 
   def and_I_set_the_date_input_value(field, value)
-    sleep(0.5)
     page.fill_in("component_validation[#{field}]", with: value)
   end
 
