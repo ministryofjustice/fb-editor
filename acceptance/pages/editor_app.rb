@@ -147,7 +147,7 @@ class EditorApp < SitePrism::Page
   end
 
   def flow_thumbnail(title)
-    preview_page_images.find { |p| p.find('.title').text.strip == title }
+    preview_page_images.find { |p| p.find('.title').text.strip.include?(title) }
   end
 
   def flow_article(title)
