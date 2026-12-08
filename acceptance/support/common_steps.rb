@@ -69,7 +69,6 @@ module CommonSteps
   end
 
   def verify_logged_in(admin)
-    wait_for_javascript
     admin ? user_sees_create_new_form_button : user_sees_create_new_form_link
   end
 
