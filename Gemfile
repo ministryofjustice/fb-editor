@@ -15,9 +15,9 @@ gem 'metadata_presenter', '3.4.31'
 # data changed, but it doesn't notice edits made inside nested hashes, so
 # answers get lost between pages.
 # See https://github.com/rails/activerecord-session_store/pull/166
-gem 'activerecord-session_store', '~> 2.2.0'
+gem 'activerecord-session_store', '~> 2.3.0'
 gem 'administrate', '~> 1.0'
-gem 'aws-sdk-s3', '~> 1.245.1'
+gem 'aws-sdk-s3', '~> 1.246.0'
 gem 'benchmark'
 gem 'bootsnap', '>= 1.4.2', require: false
 gem 'csv'
@@ -37,7 +37,7 @@ gem 'omniauth-auth0', '~> 3.2.0'
 gem 'omniauth-rails_csrf_protection', '~> 2.0.0'
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'puma', '~> 7.2'
-gem 'rack', '3.2.8'
+gem 'rack', '3.2.9'
 gem 'rails', '~> 8.1.4.1'
 # Use Redis for Action Cable
 gem 'redis', '~> 4.0'
