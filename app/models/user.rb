@@ -19,8 +19,6 @@ class User < ApplicationRecord
   def email_uniqueness
     return if email.blank?
 
-    Rails.logger.info "Temporary logging to investigate email uniqueness issue for id:#{id} and email:#{email}"
-
     if User.where.not(id: id).map(&:email).compact.map(&:downcase).include?(email.downcase)
       errors.add(:base, 'Email already exists')
     end
