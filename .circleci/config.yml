@@ -437,7 +437,7 @@ workflows:
           filters:
             branches:
               only:
-                - dependabot/npm_and_yarn/npm-development-updates-0c6d92f83d
+                - main
       - build_workers_image:
           context: *context
           requires:
@@ -449,7 +449,7 @@ workflows:
           filters:
             branches:
               only:
-                - dependabot/npm_and_yarn/npm-development-updates-0c6d92f83d
+                - main
       - deploy_to_test_eks:
           context: *context
           requires:
