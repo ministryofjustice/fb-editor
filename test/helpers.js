@@ -38,7 +38,7 @@ function createServer(config) {
 
   const nise = require('nise');
 
-  server = nise.fakeServerWithClock.create(conf);
+  server = nise.fakeServer.create(conf);
   window.XMLHttpRequest = global.XMLHttpRequest;
   return server;
 }
