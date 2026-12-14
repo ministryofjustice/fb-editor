@@ -9,15 +9,15 @@ ruby file: '.ruby-version'
 #     github: 'ministryofjustice/fb-metadata-presenter',
 #     branch: 'test-footer-partial'
 # gem 'metadata_presenter', path: '../fb-metadata-presenter'
-gem 'metadata_presenter', '3.4.31'
+gem 'metadata_presenter', '3.4.32'
 
 # Stay on 2.2.0. In 2.3.0 the gem only saves the session when it thinks the
 # data changed, but it doesn't notice edits made inside nested hashes, so
 # answers get lost between pages.
 # See https://github.com/rails/activerecord-session_store/pull/166
-gem 'activerecord-session_store', '~> 2.2.0'
+gem 'activerecord-session_store', '~> 2.3.1'
 gem 'administrate', '~> 1.0'
-gem 'aws-sdk-s3', '~> 1.245.1'
+gem 'aws-sdk-s3', '~> 1.247.0'
 gem 'benchmark'
 gem 'bootsnap', '>= 1.4.2', require: false
 gem 'csv'
@@ -31,13 +31,13 @@ gem 'govuk-components', '~> 6.6'
 gem 'govuk_design_system_formbuilder'
 gem 'govuk_notify_rails', '~> 3.0.0'
 gem 'hashie'
-gem 'image_processing', '~> 2.2'
+gem 'image_processing', '~> 2.3'
 gem 'json', '< 3'
 gem 'omniauth-auth0', '~> 3.2.0'
 gem 'omniauth-rails_csrf_protection', '~> 2.0.0'
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'puma', '~> 7.2'
-gem 'rack', '3.2.8'
+gem 'rack', '3.2.9'
 gem 'rails', '~> 8.1.4.1'
 # Use Redis for Action Cable
 gem 'redis', '~> 4.0'
