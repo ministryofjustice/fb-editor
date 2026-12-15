@@ -65,7 +65,7 @@ group :development, :test do
   gem 'simplecov'
   gem 'simplecov-console'
   gem 'site_prism', '~> 6.0'
-  gem 'webmock', '~> 4.0.0'
+  gem 'webmock', '~> 4.4.0'
 end
 
 group :development do
