@@ -14,27 +14,34 @@ feature 'Edit exit pages' do
     I18n.t('default_text.content')
   end
   let(:default_exit_page_title) { 'Title' }
+  let(:fixture) { 'default_new_service_fixture' }
+  let(:add_content_page) { true }
 
   background do
     given_I_am_logged_in
-    given_I_have_a_service_fixture(fixture: 'default_new_service_fixture')
-    and_I_add_a_content_page('Content Page')
+    given_I_have_a_service_fixture(fixture:)
+    and_I_add_a_content_page('Content Page') if add_content_page
   end
 
-  scenario 'updates all fields' do
-    given_I_add_an_exit_page
-    then_I_should_not_see_the_continue_button
-    and_I_change_the_page_heading(exit_heading)
-    and_I_change_the_page_section_heading(exit_section_heading)
-    and_I_change_the_page_lede(exit_lede)
-    when_I_save_my_changes
-    and_I_return_to_flow_page
-    and_I_edit_the_page(url: exit_heading)
-    then_I_see_the_updated_page_heading(exit_heading)
-    then_I_see_the_updated_page_section_heading(exit_section_heading)
-    then_I_see_the_updated_page_lede(exit_lede)
-    preview_form = when_I_preview_the_form_until_the_exit_page
-    then_I_should_stop_until_the_exit_page(preview_form)
+  context 'with a default exit page' do
+    let(:fixture) { 'exit_page_fixture' }
+    let(:add_content_page) { false }
+
+    scenario 'updates all fields' do
+      and_I_edit_the_page(url: default_exit_page_title)
+      then_I_should_not_see_the_continue_button
+      and_I_change_the_page_heading(exit_heading)
+      and_I_change_the_page_section_heading(exit_section_heading)
+      and_I_change_the_page_lede(exit_lede)
+      when_I_save_my_changes
+      and_I_return_to_flow_page
+      and_I_edit_the_page(url: exit_heading)
+      then_I_see_the_updated_page_heading(exit_heading)
+      then_I_see_the_updated_page_section_heading(exit_section_heading)
+      then_I_see_the_updated_page_lede(exit_lede)
+      preview_form = when_I_preview_the_form_until_the_exit_page
+      then_I_should_stop_until_the_exit_page(preview_form)
+    end
   end
 
   scenario 'adding components' do

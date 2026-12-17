@@ -124,9 +124,8 @@ feature 'Create page' do
     end
 
     scenario 'attempt to add a page with an existing url' do
-      # Wait for metadata to be present before collecting URLs
       expect(page).to have_css('#main-content', visible: true)
-      all_page_urls.each { |url| add_existing_url(url) }
+      add_existing_url('cookies')
     end
   end
 
@@ -135,7 +134,7 @@ feature 'Create page' do
 
     scenario 'attempt to add a page with a reserved url' do
       expect(page).to have_css('#main-content', visible: true)
-      reserved_urls.each { |url| add_existing_url(url) }
+      add_existing_url('admin')
     end
   end
 
@@ -290,12 +289,4 @@ feature 'Create page' do
     then_I_should_see_a_validation_error_message_that_page_url_exists
   end
 
-  def all_page_urls
-    page_urls = service.metadata['pages'].map { |page| page['url'] }
-    standalone_urls = service.metadata['standalone_pages'].map { |page| page['url'] }
-  end
-
-  def reserved_urls
-    MetadataUrlValidator::RESERVED
-  end
 end

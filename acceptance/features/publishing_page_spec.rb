@@ -247,28 +247,30 @@ feature 'First publish for approval' do
       then_I_should_not_see_warning_confirmation_text
     end
 
-    scenario 'resolve publishing warnings' do
-      given_I_have_a_single_question_page_with_upload
-      and_I_return_to_flow_page
-      and_I_delete_cya_page
-      then_I_should_see_delete_warning_cya
+    context 'with an upload page prepared' do
+      let(:fixture_name) { 'publishing_warnings_fixture' }
 
-      when_I_enable_the_submission_settings
-      when_I_visit_the_publishing_page
-      and_I_click_the_environment_tab
-      then_I_should_see_the_submission_warning_message
-      then_I_should_not_see_warning_both_text
-      then_I_should_not_see_warning_confirmation_text
-      then_I_should_see_warning_cya_text
+      scenario 'resolve publishing warnings' do
+        and_I_delete_cya_page
+        then_I_should_see_delete_warning_cya
 
-      and_I_return_to_flow_page
-      given_I_add_an_exit_page
-      when_I_visit_the_publishing_page
-      and_I_click_the_environment_tab
-      then_I_should_see_the_submission_warning_message
-      then_I_should_see_warning_both_text
-      then_I_should_not_see_warning_cya_text
-      then_I_should_not_see_warning_confirmation_text
+        when_I_enable_the_submission_settings
+        when_I_visit_the_publishing_page
+        and_I_click_the_environment_tab
+        then_I_should_see_the_submission_warning_message
+        then_I_should_not_see_warning_both_text
+        then_I_should_not_see_warning_confirmation_text
+        then_I_should_see_warning_cya_text
+
+        and_I_return_to_flow_page
+        given_I_add_an_exit_page
+        when_I_visit_the_publishing_page
+        and_I_click_the_environment_tab
+        then_I_should_see_the_submission_warning_message
+        then_I_should_see_warning_both_text
+        then_I_should_not_see_warning_cya_text
+        then_I_should_not_see_warning_confirmation_text
+      end
     end
 
     scenario 'accept the declarations' do
@@ -289,7 +291,6 @@ feature 'First publish for approval' do
 end
 
   def and_I_click_the_environment_tab
-    sleep 0.5
     if environment == 'dev'
       editor.dev_tab.click
     else
@@ -388,7 +389,6 @@ end
   end
 
   def when_I_visit_the_publishing_page
-    sleep 0.5 # Allow time for the page to load
     editor.publishing_link.click
     wait_for_javascript
   end

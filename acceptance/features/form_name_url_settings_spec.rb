@@ -41,7 +41,10 @@ feature 'Form name URL settings page' do
   end
 
   scenario 'validates uniqueness of the service name' do
-    given_I_have_another_service
+    given_I_have_a_service_fixture(
+      name: another_service_name,
+      fixture: 'default_new_service_fixture'
+    )
     and_I_go_to_update_the_form_details_in_settings
     when_I_try_to_change_service_name_adding_an_existing_service_name
     then_I_should_see_the_unique_validation_message('Name has already been taken')
@@ -92,9 +95,7 @@ feature 'Form name URL settings page' do
   end
 
   def and_I_go_to_update_the_form_details_in_settings
-    sleep(1)
     editor.load
-    sleep(1)
     editor.edit_service_link(service_name).click
     editor.settings_link.click
     editor.form_details_link.click
