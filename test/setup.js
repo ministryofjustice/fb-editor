@@ -16,8 +16,8 @@ const cleanJSDOM = require('jsdom-global')(`<html>
     url: "http://localhost",
   })
 
-chai.use(sinonChai);
-chai.use(chaiDom)
+chai.use(sinonChai.default);
+chai.use(chaiDom);
 
 global.expect = expect;
 global.cleanJSDOM = cleanJSDOM;
