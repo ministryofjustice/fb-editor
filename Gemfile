@@ -60,12 +60,12 @@ group :development, :test do
   gem 'factory_bot_rails', '~> 6.5.0'
   gem 'rspec_junit_formatter'
   gem 'rspec-rails'
-  gem 'selenium-webdriver', '4.54.0'
+  gem 'selenium-webdriver', '4.55.0'
   gem 'shoulda-matchers'
   gem 'simplecov'
   gem 'simplecov-console'
   gem 'site_prism', '~> 6.0'
-  gem 'webmock', '~> 4.0.0'
+  gem 'webmock', '~> 4.4.1'
 end
 
 group :development do
