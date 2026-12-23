@@ -64,7 +64,7 @@ group :development, :test do
   gem 'shoulda-matchers'
   gem 'simplecov'
   gem 'simplecov-console'
-  gem 'site_prism', '~> 6.0'
+  gem 'site_prism', '~> 6.1'
   gem 'webmock', '~> 4.0.0'
 end
 
