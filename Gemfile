@@ -59,7 +59,7 @@ group :development, :test do
   gem 'dotenv-rails', groups: %i[development test]
   gem 'factory_bot_rails', '~> 6.5.0'
   gem 'rspec_junit_formatter'
-  gem 'rspec-rails'
+  gem 'rspec-rails', '>= 8.1.1'
   gem 'selenium-webdriver', '4.54.0'
   gem 'shoulda-matchers'
   gem 'simplecov'
