@@ -339,7 +339,7 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7)
+    nokogiri (1.20.0)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
     notifications-ruby-client (6.3.0)
@@ -628,12 +628,12 @@ GEM
       rbs (>= 4.0.0)
       tsort
     redis (4.8.1)
-    regexp_parser (2.13.4)
+    regexp_parser (2.14.0)
     reline (0.7.0)
       io-console (~> 0.5)
     request_store (1.7.0)
       rack (>= 1.4)
-    rexml (3.4.7)
+    rexml (3.5.3)
     rinku (2.0.6)
     rouge (5.1.0)
       strscan (~> 3.1)
@@ -713,7 +713,7 @@ GEM
       sprockets-rails
       tilt
     securerandom (0.4.1)
-    selenium-webdriver (4.54.0)
+    selenium-webdriver (4.55.0)
       base64 (~> 0.2)
       logger (~> 1.4)
       rubyzip (>= 1.2.2, < 4.0)
@@ -737,15 +737,14 @@ GEM
       semantic_range (>= 2.3.0)
     shoulda-matchers (8.0.1)
       activesupport (>= 7.2)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     simplecov-console (0.9.5)
       ansi
       simplecov
       terminal-table
-    site_prism (6.0.1)
+    site_prism (6.1)
       addressable (~> 2.8, >= 2.8.4)
-      base64 (~> 0.3.0)
-      capybara (~> 3.37)
+      capybara (= 3.40.0)
       logger (~> 1.7)
       site_prism-all_there (> 3, < 5)
     site_prism-all_there (3.0.10)
@@ -794,9 +793,10 @@ GEM
       actionview (>= 8.0.0)
       bindex (>= 0.4.0)
       railties (>= 8.0.0)
-    webmock (4.0.0)
+    webmock (5.1.0)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
+      diff-lcs (>= 1.3, < 3)
       hashdiff (>= 0.4.0, < 2.0.0)
     webrick (1.9.2)
     websocket (1.2.11)
@@ -855,7 +855,7 @@ DEPENDENCIES
   ruby-lsp
   rubyzip
   sass-rails (>= 6)
-  selenium-webdriver (= 4.54.0)
+  selenium-webdriver (= 4.55.0)
   sentry-delayed_job (~> 7.3)
   sentry-rails (~> 7.3.0)
   sentry-ruby (~> 7.3)
@@ -863,13 +863,13 @@ DEPENDENCIES
   shoulda-matchers
   simplecov
   simplecov-console
-  site_prism (~> 6.0)
+  site_prism (~> 6.1)
   spring
   spring-watcher-listen (~> 2.1.0)
   turbo-rails (~> 2.0.0)
   tzinfo-data
   web-console (>= 3.3.0)
-  webmock (~> 4.0.0)
+  webmock (~> 5.1.0)
 
 RUBY VERSION
   ruby 4.0.10
